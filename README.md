@@ -9,7 +9,7 @@ No real store: cart and checkout are a demo and take no payment.
 - Page layouts and the loud black + neon mint styles: `tools/build.js`
 - Photos: `img/`
 
-The `.html` pages and `site.css` are generated. Don't edit them by hand; rebuild instead:
+The `.html` pages and `site.css` are generated (not in git; GitHub Actions rebuilds and deploys them on every push). Build locally to preview:
 
 ```
 node tools/build.js
