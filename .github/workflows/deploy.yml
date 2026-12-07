@@ -1,5 +1,5 @@
-# Rebuilds the site from the sources and deploys it to GitHub Pages on every push to main.
-name: Build and deploy
+# Publishes the site files as they are to GitHub Pages on every push to main.
+name: Deploy
 on:
   push:
     branches: [main]
@@ -19,11 +19,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: node tools/build.js
-      - run: mkdir _site && cp *.html site.css _site/ && cp -r img _site/ && rm _site/onepage.src.html
+      - run: mkdir _site && cp *.html site.css _site/ && cp -r img _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
       - id: deploy

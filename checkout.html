@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout | pebl</title>
+<meta name="description" content="pebl Triple Mint toothpaste tablets. Fluoride-free, in a glass jar with a metal lid. Zero plastic. Ships across Canada.">
+<meta name="theme-color" content="#48f1ae">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0b'/%3E%3Ctext x='32' y='47' font-family='Arial,sans-serif' font-weight='800' font-size='46' text-anchor='middle' fill='%2348f1ae'%3Ep%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="app" class="co">
+  <form class="l" id="f" novalidate>
+    <div style="display:flex;justify-content:space-between;align-items:center"><a class="logo" href="index.html">pebl</a><a href="cart.html" style="font-size:14px">Back to cart</a></div>
+    <div class="fld"><h2>Contact</h2><input name="email" type="email" placeholder="Email" required autocomplete="email"></div>
+    <div class="fld"><h2>Delivery</h2>
+      <select name="country" id="country"><option value="CA">Canada</option><option value="US">United States</option></select>
+      <div class="two"><input name="first" placeholder="First name" required autocomplete="given-name"><input name="last" placeholder="Last name" required autocomplete="family-name"></div>
+      <input name="addr" placeholder="Address" required autocomplete="address-line1">
+      <div class="two"><input name="city" placeholder="City" required autocomplete="address-level2"><select name="prov" id="prov"><option selected>ON</option><option>QC</option><option>BC</option><option>AB</option><option>MB</option><option>SK</option><option>NS</option><option>NB</option><option>NL</option><option>PE</option><option>NT</option><option>NU</option><option>YT</option></select></div>
+      <input name="zip" placeholder="Postal code" required autocomplete="postal-code">
+    </div>
+    <div class="fld"><h2>Shipping method</h2>
+      <label class="radio"><span><input type="radio" name="ship" value="std" checked> Standard (3 to 6 business days)</span><b id="stdP"></b></label>
+      <label class="radio"><span><input type="radio" name="ship" value="exp"> Express (1 to 3 business days)</span><b>$12.00</b></label>
+    </div>
+    <div class="fld"><h2>Payment</h2><div class="demo">This is a demo store. There are no payment fields and no money is taken. In a live Shopify store, Shopify Payments, Apple Pay and PayPal would appear here.</div></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="add" type="submit" id="pay">Place demo order</button>
+  </form>
+  <aside class="r"><div>
+    <div id="lines"></div>
+    <div class="row"><span>Subtotal</span><span id="st"></span></div>
+    <div class="row"><span>Shipping</span><span id="sh"></span></div>
+    <div class="row"><span id="taxL">Estimated taxes</span><span id="tx"></span></div>
+    <div class="row big"><span>Total</span><span id="tt"></span></div>
+  </div></aside>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const load=()=>{try{return JSON.parse(localStorage.getItem("pebl")||"{}")}catch(e){return{}}};
+const save=st=>{try{localStorage.setItem("pebl",JSON.stringify(st))}catch(e){}};
+const money=n=>"$"+n.toFixed(2);
+const label=x=>x.plan==="trial"?"pebl Triple Mint try-it pack":"pebl Triple Mint, "+x.m+" months";
+const sub2=x=>x.plan==="trial"?"14 tablets, 1 week":x.plan==="sub"?"Subscription, ships every "+x.m+" months, save 20%":"One-time purchase";
+const subtotal=items=>items.reduce((n,x)=>n+x.price*x.qty,0);
+const FREE=35;
+const HST={"ON":13,"QC":14.975,"BC":12,"AB":5,"MB":12,"SK":11,"NS":14,"NB":15,"NL":15,"PE":15,"NT":5,"NU":5,"YT":5};
+const st=load(),items=st.items||[];
+if(!items.length)location.href="cart.html";
+$("lines").innerHTML=items.map(x=>'<div class="sum"><img src="img/pebl-jarA.jpg" alt=""><div><b>'+label(x)+' &times; '+x.qty+'</b><small>'+sub2(x)+'</small></div><b>'+money(x.price*x.qty)+'</b></div>').join("");
+const f=$("f");
+const calc=()=>{
+  const t=subtotal(items),ca=f.country.value==="CA",exp=f.ship.value==="exp";
+  const onlyTrial=items.every(x=>x.plan==="trial");
+  const ship=exp?12:(t>=FREE?0:onlyTrial?3:7);
+  const rate=ca?HST[f.prov.value]/100:0;
+  const tax=(t+ship)*rate;
+  $("stdP").textContent=t>=FREE?"Free":onlyTrial?"$3.00":"$7.00";
+  $("st").textContent=money(t);$("sh").textContent=ship?money(ship):"Free";
+  $("taxL").textContent=ca?"GST/HST ("+f.prov.value+")":"Taxes (calculated by state)";
+  $("tx").textContent=ca?money(tax):"—";
+  $("tt").textContent=money(t+ship+tax)+" CAD";
+  f.prov.style.visibility=ca?"visible":"hidden";
+};
+f.addEventListener("change",calc);
+f.addEventListener("input",e=>e.target.removeAttribute("aria-invalid"));
+f.onsubmit=e=>{e.preventDefault();
+  const bad=[...f.querySelectorAll("[required]")].filter(i=>!i.checkValidity());
+  bad.forEach(i=>i.setAttribute("aria-invalid","true"));
+  if(bad.length){$("err").textContent="Fill in the highlighted fields.";bad[0].focus();return}
+  const total=$("tt").textContent,name=f.first.value;
+  save({size:st.size,items:[]});
+  $("app").className="";$("app").innerHTML='<div class="done"><a class="logo" href="index.html">pebl</a><h1 style="margin-top:30px">Thanks, '+name.replace(/[<>&]/g,"")+'</h1><p style="color:var(--soft);font-size:18px">Demo order #1001 placed for '+total+'. Nothing was charged.</p><p><a class="btn" href="index.html">Back to pebl</a></p></div>';
+};
+calc();
+</script>
+</body>
+</html>
