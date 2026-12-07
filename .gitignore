@@ -1,0 +1,10 @@
+# old drafts and backups
+*.bak
+*.bak[0-9]
+onepage.src.bak*
+# only the photos the site uses
+img/*
+!img/pebl-heroA.jpg
+!img/pebl-jarA.jpg
+!img/pebl-macro.jpg
+!img/pebl-bath.jpg
